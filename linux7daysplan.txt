@@ -1,0 +1,327 @@
+================================================================
+  LINUX PHASE 1 NOTES — Days 1 to 7
+  Mukesh G | K8s Journey | Started: May 13, 2026
+================================================================
+
+----------------------------------------------------------------
+DAY 1 — Linux Intro + File System
+----------------------------------------------------------------
+
+WHAT I LEARNED:
+  Linux is the operating system that runs almost every server,
+  cloud machine, and Kubernetes node in the world.
+  Knowing Linux is non-negotiable for DevOps.
+
+KEY CONCEPTS:
+  - File system starts at root /
+  - Everything in Linux is a file
+  - Absolute path: starts from root  → /home/mukesh/projects
+  - Relative path: starts from where you are → ./projects
+
+COMMANDS:
+  ls              → list files in current folder
+  ls -la          → list all files including hidden + permissions
+  pwd             → print working directory (where am I?)
+  cd foldername   → go into folder
+  cd ..           → go back one level
+  cd ~            → go to home directory
+  mkdir myfolder  → create a new folder
+  rm file.txt     → delete a file
+  rm -rf folder   → delete a folder and everything inside it
+  cp file1 file2  → copy file1 and name it file2
+  mv file1 file2  → move or rename a file
+
+WHAT I PRACTICED:
+  - Navigated the file system without using mouse
+  - Created folder structure: ~/projects/k8s/phase1
+  - Created and deleted files from terminal only
+
+----------------------------------------------------------------
+DAY 2 — Permissions + Users + Processes
+----------------------------------------------------------------
+
+WHAT I LEARNED:
+  Linux controls who can read, write, or run every file.
+  This matters in K8s because pods and services run as users.
+
+FILE PERMISSIONS:
+  Every file has 3 sets of permissions:
+    Owner | Group | Others
+    rwx   | rwx   | rwx
+
+  r = read  (4)
+  w = write (2)
+  x = execute (1)
+
+  chmod 755 file  → owner: rwx, group: rx, others: rx
+  chmod 644 file  → owner: rw, group: r, others: r
+  chmod +x file   → add execute permission
+
+COMMANDS:
+  chmod 755 script.sh   → set permissions with numbers
+  chmod +x script.sh    → make file executable
+  chown mukesh file     → change owner of file
+  chgrp groupname file  → change group of file
+  ls -l                 → see permissions of all files
+
+USERS:
+  whoami                → see current user
+  sudo command          → run command as admin (superuser)
+  su username           → switch to another user
+  adduser username      → create a new user
+  passwd username       → change user password
+
+PROCESSES:
+  ps aux               → show all running processes
+  top                  → live view of processes + CPU/memory
+  htop                 → better version of top (install first)
+  kill 1234            → kill process with PID 1234
+  killall nginx        → kill all processes named nginx
+  Ctrl + C             → stop a running process in terminal
+
+SYSTEM INFO:
+  df -h                → disk space usage (human readable)
+  free -h              → RAM usage
+  uname -a             → OS and kernel info
+  uptime               → how long system has been running
+
+SERVICES (systemctl):
+  systemctl start nginx    → start a service
+  systemctl stop nginx     → stop a service
+  systemctl status nginx   → check if running
+  systemctl enable nginx   → auto-start on boot
+  systemctl restart nginx  → restart a service
+
+----------------------------------------------------------------
+DAY 3 — Shell Scripting
+----------------------------------------------------------------
+
+WHAT I LEARNED:
+  A bash script is a file with Linux commands that run
+  automatically. This is how DevOps engineers automate tasks.
+
+STRUCTURE OF A BASH SCRIPT:
+  #!/bin/bash          ← always first line (shebang)
+  # This is a comment
+  echo "Hello World"
+
+HOW TO RUN A SCRIPT:
+  chmod +x script.sh   → make it executable first
+  ./script.sh          → run it
+
+VARIABLES:
+  NAME="Mukesh"        → create variable
+  echo $NAME           → print it → output: Mukesh
+  echo "Hello $NAME"   → use in string → Hello Mukesh
+
+ARGUMENTS (passing values when running script):
+  ./script.sh Chennai  → Chennai is $1
+  ./script.sh a b c    → a=$1, b=$2, c=$3
+
+IF / ELSE:
+  if [ $NAME == "Mukesh" ]; then
+    echo "Hello Mukesh"
+  else
+    echo "Who are you?"
+  fi
+
+FOR LOOP:
+  for i in 1 2 3 4 5; do
+    echo "Number: $i"
+  done
+
+  for i in {1..10}; do
+    mkdir "day$i"        → creates day1, day2 ... day10
+  done
+
+WHILE LOOP:
+  while [ $COUNT -lt 5 ]; do
+    echo $COUNT
+    COUNT=$((COUNT + 1))
+  done
+
+WHAT I BUILT:
+  - Script that creates day1 to day45 folders automatically
+  - Backup script: zips a folder with today's date in filename
+    Example: backup_2026-05-15.tar.gz
+
+----------------------------------------------------------------
+DAY 4 — Networking Basics
+----------------------------------------------------------------
+
+WHAT I LEARNED:
+  Kubernetes is all networking — pods talk to each other,
+  services expose apps, Ingress routes traffic.
+  You must understand networking to debug K8s issues.
+
+KEY CONCEPTS:
+  IP Address   → unique address of a machine (192.168.1.10)
+  Subnet       → group of IP addresses in same network
+  CIDR         → way to write IP + subnet together
+                 Example: 192.168.1.0/24 → 256 addresses
+  DNS          → converts domain names to IP addresses
+                 google.com → 142.250.195.46
+  Port         → specific channel on an IP address
+
+IMPORTANT PORTS TO MEMORISE:
+  22    → SSH (remote login)
+  80    → HTTP (web, unencrypted)
+  443   → HTTPS (web, encrypted)
+  3306  → MySQL database
+  5432  → PostgreSQL database
+  6443  → Kubernetes API server
+  2379  → etcd (K8s brain)
+  10250 → kubelet
+
+TCP vs UDP:
+  TCP → reliable, ordered delivery (web, SSH, databases)
+  UDP → fast, no guarantee (video calls, gaming, DNS)
+
+NETWORKING COMMANDS:
+  ping google.com          → test if host is reachable
+  ping -c 4 google.com     → ping exactly 4 times
+  curl https://google.com  → fetch a URL (like browser)
+  curl -I https://google.com → fetch headers only
+  wget https://url/file    → download a file
+  netstat -tulnp           → show open ports
+  ss -tulnp                → modern version of netstat
+  ifconfig                 → see network interfaces + IP
+  ip addr                  → modern version of ifconfig
+  nslookup google.com      → DNS lookup
+  dig google.com           → detailed DNS info
+  traceroute google.com    → trace route to host
+
+----------------------------------------------------------------
+DAY 5 — SSH + Text Processing + Vim
+----------------------------------------------------------------
+
+WHAT I LEARNED:
+  SSH lets you control remote servers — this is how you
+  manage cloud VMs and K8s nodes. Text processing lets
+  you search and filter logs — critical for debugging.
+
+SSH:
+  ssh-keygen -t ed25519 -C "email@gmail.com"
+    → generates private key (~/.ssh/id_ed25519)
+    → generates public key (~/.ssh/id_ed25519.pub)
+    → public key goes on server, private key stays with you
+
+  ssh user@192.168.1.10      → connect to server
+  ssh -i key.pem user@ip     → connect with specific key
+  scp file.txt user@ip:~/    → copy file TO server
+  scp user@ip:~/file.txt .   → copy file FROM server
+  rsync -av folder/ user@ip:~/folder/  → sync folder
+
+TEXT PROCESSING COMMANDS:
+  cat file.txt              → print whole file
+  head -n 10 file.txt       → first 10 lines
+  tail -n 10 file.txt       → last 10 lines
+  tail -f app.log           → live follow a log file
+  grep "error" file.txt     → find lines with "error"
+  grep -i "error" file.txt  → case insensitive
+  grep -r "error" ./logs/   → search in all files in folder
+  grep -n "error" file.txt  → show line numbers
+
+PIPE OPERATOR |
+  Sends output of one command as input to next command
+  cat app.log | grep "error"          → filter errors
+  cat app.log | grep "error" | wc -l  → count errors
+
+SED (stream editor — find and replace):
+  sed 's/old/new/g' file.txt          → replace in output
+  sed -i 's/old/new/g' file.txt       → replace IN file
+
+AWK (process columns in text):
+  awk '{print $1}' file.txt           → print first column
+  awk '{print $1, $3}' file.txt       → print columns 1 and 3
+  ps aux | awk '{print $1, $11}'      → user + process name
+
+WC (word count):
+  wc -l file.txt    → count lines
+  wc -w file.txt    → count words
+  wc -c file.txt    → count characters
+
+VIM EDITOR:
+  vim file.txt      → open file in vim
+  
+  MODES:
+    Normal mode  → default, for navigation and commands
+    Insert mode  → for typing text (press i to enter)
+    Command mode → for saving/quitting (press : to enter)
+
+  NAVIGATION (normal mode):
+    h j k l       → left, down, up, right
+    gg            → go to top of file
+    G             → go to bottom of file
+    :10           → go to line 10
+
+  EDITING:
+    i             → enter insert mode (type here)
+    Esc           → back to normal mode
+    dd            → delete current line
+    yy            → copy current line
+    p             → paste
+
+  SAVING AND QUITTING:
+    :w            → save
+    :q            → quit (only if no unsaved changes)
+    :wq           → save and quit
+    :q!           → quit WITHOUT saving
+    :wq!          → force save and quit
+
+----------------------------------------------------------------
+DAY 6 — Linux Hands-On Practice
+----------------------------------------------------------------
+
+WHAT I DID:
+  - Solved OverTheWire Bandit levels 0–10
+  - Wrote a backup script with date in filename
+  - Practiced grep + awk + pipe on log files
+  - Created linux-commands-cheatsheet.md
+  - Pushed phase1 folder to GitHub successfully
+
+BACKUP SCRIPT I WROTE:
+  #!/bin/bash
+  DATE=$(date +%Y-%m-%d)
+  tar -czf backup_$DATE.tar.gz ~/projects/k8s/phase1
+  echo "Backup created: backup_$DATE.tar.gz"
+
+GIT COMMANDS USED TODAY:
+  git init                    → initialise git in folder
+  git add .                   → stage all files
+  git commit -m "message"     → save a snapshot
+  git branch -M main          → rename branch to main
+  git remote add origin URL   → connect to GitHub repo
+  git push -u origin main     → push to GitHub
+
+GITHUB REPO:
+  https://github.com/MukeshG-max/linux-phase1
+
+PROBLEM I SOLVED:
+  GitHub rejected password auth → used Personal Access Token
+  Fixed 403 error → regenerated token with correct scopes
+  Successfully pushed with HTTPS + token
+
+----------------------------------------------------------------
+DAY 7 — Cert Day (Linux Unhatched — Cisco NetAcad)
+----------------------------------------------------------------
+
+WHAT I DID:
+  - Completed NDG Linux Unhatched on Cisco NetAcad (FREE)
+  - Earned free digital completion badge
+  - Added badge to LinkedIn profile
+  - Reviewed all Phase 1 content
+
+PHASE 1 COMPLETE — WHAT I NOW KNOW:
+  ✅ Navigate and manage Linux file system
+  ✅ Set file permissions and manage users
+  ✅ Write bash scripts to automate tasks
+  ✅ Understand networking: IP, DNS, ports, TCP/UDP
+  ✅ Connect to remote servers via SSH
+  ✅ Search and process text with grep, awk, sed
+  ✅ Use Vim to edit files on a server
+  ✅ Push code to GitHub
+
+----------------------------------------------------------------
+PHASE 1 COMPLETE SUMMARY
+----------------------------------------------------------------
